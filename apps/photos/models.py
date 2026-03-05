@@ -17,6 +17,9 @@ class Photo(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     processed_at = models.DateTimeField(null=True, blank=True)
 
+    
+    def __str__(self):
+        return f"Photo {self.id} - {self.event}"
 
 class FaceMatch(models.Model):
     photo = models.ForeignKey(Photo, on_delete=models.CASCADE)
@@ -24,3 +27,9 @@ class FaceMatch(models.Model):
     confidence = models.FloatField()
     face_location = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    
+    def __str__(self):
+        return f"FaceMatch {self.photo.id} - {self.person.name}"
+
+
