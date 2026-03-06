@@ -6,13 +6,14 @@ def recognize_faces(photo: Photo):
     try:
         results = DeepFace.represent(photo.image.path, enforce_detection=False)
         
-        people_with_faces = Person.objects.exclude(face_encoding__isnull=True)
+        people_with_faces = Person.objects.filter(events=photo.event).exclude(face_encoding__isnull=True)
         
         matches = 0
         
         for face in results:
             new_encoding = face["embedding"]
             face_area = face["facial_area"]
+            matched=False
             for person in people_with_faces:
                 result = DeepFace.verify(person.face_encoding, new_encoding)
                 
@@ -25,7 +26,16 @@ def recognize_faces(photo: Photo):
                             'face_location': face_area
                         }
                     )
+                    matched = True
                     matches += 1
+                    break
+            if not matched:
+                new_person = Person.objects.create(
+                    name= "undefined",
+                    face_encoding = new_encoding
+                )
+                new_person.events.add(photo.event)
+                
                     
                     
         Photo.objects.filter(pk=photo.pk).update(status=StatusChoices.DONE, faces_detected=matches)

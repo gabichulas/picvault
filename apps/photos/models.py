@@ -13,7 +13,7 @@ class Photo(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE)
     image = models.ImageField()
     status = models.CharField(max_length=20, choices=StatusChoices.choices, default=StatusChoices.PENDING)
-    faces_detected = models.IntegerField(null=True)
+    faces_detected = models.IntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     processed_at = models.DateTimeField(null=True, blank=True)
 

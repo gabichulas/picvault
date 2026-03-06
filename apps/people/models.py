@@ -1,5 +1,8 @@
 from django.db import models
 from apps.events.models import Event
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 # Create your models here.
 
@@ -14,3 +17,16 @@ class Person(models.Model):
         
     def __str__(self):
         return self.name
+
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    pfp = models.ImageField()
+    face_encoding = models.JSONField(null=True, blank=True)
+    person = models.OneToOneField(Person, null=True, on_delete=models.SET_NULL)
+    
+    def __str__(self):
+        return self.user.username
+    
+    
+    
