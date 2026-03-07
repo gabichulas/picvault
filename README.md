@@ -17,6 +17,7 @@ But there's a problem. Handling heavy image processing within a standard web req
 ## Tech Stack
 
 * **Backend:** Python, Django, DRF
+* **Frontend:** React
 * **Machine Learning:** DeepFace, PyTorch
 * **Infrastructure:** Docker, Docker Compose
 
