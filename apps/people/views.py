@@ -1,18 +1,22 @@
 from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from apps.events.models import Event
 from apps.people.models import Person, UserProfile
 from apps.people.person_service import create_embedding, find_matching_persons
-from apps.people.serializers import ClaimPersonSerializer, RegisterSerializer
+from apps.people.serializers import PhotoSerializer, RegisterSerializer
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from django.db import transaction
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
+
+from apps.photos.models import Photo
 
 
 # Create your views here.
 
 class RegisterView(APIView):
+    permission_classes = [AllowAny]
     @transaction.atomic
     def post(self, request):
         serializer = RegisterSerializer(data= request.data)
@@ -22,7 +26,7 @@ class RegisterView(APIView):
                 username=data['username'],
                 password=data['password']
             )
-            token, created = Token.objects.get_or_create(user=user)
+            token, _ = Token.objects.get_or_create(user=user)
             user_profile = UserProfile.objects.create(
                 user=user,
                 pfp=data['profile_picture'],
@@ -43,8 +47,25 @@ class ClaimView(APIView):
     permission_classes = [IsAuthenticated]
     @transaction.atomic
     def post(self, request, person_id):
+        event_id = request.data.get('event_id')
         
         chosen_person = get_object_or_404(Person, id=person_id)
+        event = get_object_or_404(Event, id=event_id)
         user_profile = get_object_or_404(UserProfile, user=request.user)
-        UserProfile.objects.filter(pk=user_profile.pk).update(person=chosen_person)
+        
+        user_profile.person = chosen_person
+        user_profile.save()
+        
+        chosen_person.events.add(event)
+        
         return Response({'success': True, 'person_id': person_id}, status=200)
+
+
+class MyPhotosView(APIView):
+    permission_classes = [IsAuthenticated]
+    @transaction.atomic
+    def get(self, request):
+        photos = Photo.objects.filter(facematch__person=request.user.userprofile.person).distinct()
+        serializer = PhotoSerializer(photos, many=True)
+        return Response(serializer.data)
+    

@@ -41,6 +41,29 @@ export default function RegisterPage() {
     }
   }
 
+  const [noCandidatesName, setNoCandidatesName] = useState('')
+
+  const handleNoMatches = async () => {
+    if (!noCandidatesName.trim()) {
+      setError('Ingresa tu nombre')
+      return
+    }
+
+    try {
+      // Créa nueva Person con PFP del usuario
+      const response = await api.post('/people/', {
+        name: noCandidatesName,
+      }, {
+        headers: { 'Authorization': `Token ${token}` }
+      })
+      
+      const newPersonId = response.data.id
+      navigate(`/select-event/${newPersonId}`)
+    } catch (err) {
+      setError('Error creando person')
+    }
+  }
+
   const handleClaimPerson = (personId) => {
     navigate(`/select-event/${personId}`)
   }
@@ -68,6 +91,34 @@ export default function RegisterPage() {
             style={{ ...styles.button, backgroundColor: '#6c757d' }}
           >
             Omitir por ahora
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (registered && candidates.length === 0) {
+    return (
+      <div style={styles.container}>
+        <div style={styles.card}>
+          <h1>No encontramos coincidencias</h1>
+          <p>Crear un nuevo perfil con tu nombre:</p>
+          {error && <p style={styles.error}>{error}</p>}
+          <input
+            type="text"
+            placeholder="Tu nombre"
+            value={noCandidatesName}
+            onChange={(e) => setNoCandidatesName(e.target.value)}
+            style={styles.input}
+          />
+          <button onClick={handleNoMatches} style={styles.button}>
+            Crear Perfil
+          </button>
+          <button
+            onClick={() => navigate('/photos')}
+            style={{ ...styles.button, backgroundColor: '#6c757d' }}
+          >
+            Saltear
           </button>
         </div>
       </div>

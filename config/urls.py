@@ -25,7 +25,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/login/', obtain_auth_token),
     path('api/photos/', include('apps.photos.urls')),
-    path('api/people/', include('apps.people.urls'))
+    path('api/people/', include('apps.people.urls')),
+    path('api/events/', include('apps.events.urls'))
 ]
 
 

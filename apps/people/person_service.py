@@ -13,7 +13,7 @@ def encode_face(person: Person):
         Person.objects.filter(pk=person.pk).update(face_encoding=None)
         print(f"Error: {e}")
         
-def find_matching_persons(new_encoding, threshold=0.6):
+def find_matching_persons(new_encoding, threshold=0.2):
     candidates = []
     people = Person.objects.exclude(face_encoding__isnull=True)
     

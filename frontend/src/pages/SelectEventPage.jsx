@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { AuthContext } from '../context/AuthContext'
 import api from '../api'
 
 export default function SelectEventPage() {
   const { personId } = useParams()
   const navigate = useNavigate()
+  const { token } = useContext(AuthContext)
   const [events, setEvents] = useState([])
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -12,11 +14,13 @@ export default function SelectEventPage() {
 
   useEffect(() => {
     fetchEvents()
-  }, [])
+  }, [token])
 
   const fetchEvents = async () => {
     try {
-      const response = await api.get('/events/')
+      const response = await api.get('/events/', {
+        headers: { 'Authorization': `Token ${token}` }
+      })
       setEvents(response.data || [])
     } catch (err) {
       setError('Error cargando eventos')
@@ -33,6 +37,8 @@ export default function SelectEventPage() {
     try {
       await api.post(`/people/${personId}/claim/`, {
         event_id: selectedEvent,
+      }, {
+        headers: { 'Authorization': `Token ${token}` }
       })
       navigate('/photos')
     } catch (err) {
