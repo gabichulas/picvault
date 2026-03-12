@@ -1,16 +1,14 @@
-from django.shortcuts import render
-from rest_framework.views import APIView
-from rest_framework.response import Response
+from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import MultiPartParser, FormParser
 from .serializers import PhotoSerializer
 
-# Create your views here.
-
-class PhotoUploadView(APIView):
+class PhotoUploadView(CreateAPIView):
     permission_classes = [IsAuthenticated]
-    def post(self, request):
-        serializer = PhotoSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
-        return Response(serializer.errors, status=400)
+
+    parser_classes = [MultiPartParser, FormParser]
+
+    serializer_class = PhotoSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(uploaded_by=self.request.user)

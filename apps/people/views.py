@@ -49,9 +49,29 @@ class ClaimView(APIView):
     def post(self, request, person_id):
         event_id = request.data.get('event_id')
         
+        if not event_id:
+            return Response(
+                {'error': 'Event does not exist.'},
+                status=400
+            )
+        
         chosen_person = get_object_or_404(Person, id=person_id)
         event = get_object_or_404(Event, id=event_id)
         user_profile = get_object_or_404(UserProfile, user=request.user)
+        
+        is_already_claimed = UserProfile.objects.filter(person=chosen_person).exclude(user=request.user).exists()
+        
+        if is_already_claimed:
+            return Response(
+                {'error': 'This person has already been claimed by another user.'}, 
+                status=403
+            )
+        
+        if user_profile.person and user_profile.person != chosen_person:
+            return Response(
+                {'error': 'You have already claimed a different profile.'}, 
+                status=400
+            )
         
         user_profile.person = chosen_person
         user_profile.save()
@@ -63,9 +83,13 @@ class ClaimView(APIView):
 
 class MyPhotosView(APIView):
     permission_classes = [IsAuthenticated]
-    @transaction.atomic
     def get(self, request):
-        photos = Photo.objects.filter(facematch__person=request.user.userprofile.person).distinct()
+        user_profile = request.user.userprofile
+        
+        if not user_profile.person:
+            return Response([])
+        
+        photos = Photo.objects.filter(facematch__person=user_profile.person).distinct()
         serializer = PhotoSerializer(photos, many=True)
         return Response(serializer.data)
     
